@@ -1,0 +1,38 @@
+{
+  "vhdummytypes.screen.title": "Vault Dummy: Mob Types",
+  "vhdummytypes.screen.groups": "Vault mob groups (any number)",
+  "vhdummytypes.screen.creature": "Creature type (one)",
+  "vhdummytypes.screen.clear": "Clear all",
+  "vhdummytypes.screen.plain": "Plain dummy: no mob type bonuses apply",
+  "vhdummytypes.screen.counts_as": "Counts as: %s",
+
+  "vhdummytypes.type.horde": "Horde",
+  "vhdummytypes.type.assassin": "Assassin",
+  "vhdummytypes.type.tank": "Tank",
+  "vhdummytypes.type.dungeon": "Dungeon",
+  "vhdummytypes.type.dweller": "Dweller",
+  "vhdummytypes.type.champion": "Champion",
+  "vhdummytypes.type.nether": "Nether",
+  "vhdummytypes.type.greed": "Greed Mob",
+  "vhdummytypes.type.undead": "Undead",
+  "vhdummytypes.type.arthropod": "Arthropod",
+  "vhdummytypes.type.illager": "Illager",
+
+  "vhdummytypes.type.horde.desc": "Tests Horde Damage, and anything else that targets Hordes.",
+  "vhdummytypes.type.assassin.desc": "Tests Assassin Damage, and anything else that targets Assassins.",
+  "vhdummytypes.type.tank.desc": "Tests Tank Damage, and anything else that targets Tanks.",
+  "vhdummytypes.type.dungeon.desc": "Tests Dungeon Damage, and anything else that targets Dungeon mobs.",
+  "vhdummytypes.type.dweller.desc": "Tests Dweller Damage, and anything else that targets Dwellers.",
+  "vhdummytypes.type.champion.desc": "Tests Champion Damage, Victor's Edge and All Damage to Champions. The dummy gets no champion aura or damage reduction.",
+  "vhdummytypes.type.nether.desc": "Tests Nether Damage.",
+  "vhdummytypes.type.greed.desc": "Tests the Greed Mob Damage gear stat. Greed tree nodes that look for a real Greed mob (Bounty Hunter, All Damage to Greed Mobs) are not covered.",
+  "vhdummytypes.type.undead.desc": "Tests Undead Damage. Smite also applies, as on a real undead mob.",
+  "vhdummytypes.type.arthropod.desc": "Tests Arthropods Damage. Bane of Arthropods also applies.",
+  "vhdummytypes.type.illager.desc": "Tests Illager Damage.",
+
+  "vhdummytypes.tooltip.types": "Mob types: %s",
+  "vhdummytypes.tooltip.hint": "Right-click a placed dummy to choose its mob types",
+  "vhdummytypes.message.no_server": "This server does not have VH Dummy Mob Types installed",
+  "vhdummytypes.message.cycled": "Dummy mob type: %s",
+  "vhdummytypes.message.none": "none"
+}
