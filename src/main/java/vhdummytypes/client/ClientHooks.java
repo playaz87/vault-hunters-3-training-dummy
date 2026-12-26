@@ -8,13 +8,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderNameplateEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import vhdummytypes.DummyType;
 import vhdummytypes.DummyTypes;
 import vhdummytypes.Network;
@@ -28,21 +30,33 @@ public final class ClientHooks {
     private ClientHooks() {
     }
 
-    public static void onDummyState(int entityId, int mask, boolean openScreen) {
+    private static TrainingDummyEntity dummyOf(int entityId) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
+            return null;
+        }
+        return minecraft.level.getEntity(entityId) instanceof TrainingDummyEntity dummy ? dummy : null;
+    }
+
+    public static void onDummyState(Network.DummyState state) {
+        TrainingDummyEntity dummy = dummyOf(state.entityId());
+        if (dummy == null) {
             return;
         }
-        Entity entity = minecraft.level.getEntity(entityId);
-        if (!(entity instanceof TrainingDummyEntity dummy)) {
+        DummyTypes.store(dummy, state.mask(), state.mob(), state.baby());
+        if (Minecraft.getInstance().screen instanceof DummyTypeScreen screen && screen.isFor(dummy)) {
+            screen.onServerState(state);
+        }
+    }
+
+    public static void onOpenScreen(Network.OpenScreen message) {
+        TrainingDummyEntity dummy = dummyOf(message.state().entityId());
+        if (dummy == null) {
             return;
         }
-        DummyTypes.setMask(dummy, mask);
-        if (openScreen) {
-            minecraft.setScreen(new DummyTypeScreen(dummy));
-        } else if (minecraft.screen instanceof DummyTypeScreen screen && screen.isFor(dummy)) {
-            screen.onServerMask(mask);
-        }
+        Network.DummyState state = message.state();
+        DummyTypes.store(dummy, state.mask(), state.mob(), state.baby());
+        Minecraft.getInstance().setScreen(new DummyTypeScreen(dummy, message.byRole()));
     }
 
     /** True when the server will answer; otherwise tells the player why not. */
@@ -68,7 +82,22 @@ public final class ClientHooks {
             event.getToolTip().add(new TranslatableComponent("vhdummytypes.tooltip.types", DummyType.describe(mask))
                     .withStyle(ChatFormatting.GRAY));
         }
+        String mob = DummyTypes.readMobFromStack(event.getItemStack());
+        if (!mob.isEmpty()) {
+            String key = DummyTypes.readBabyFromStack(event.getItemStack()) ? "vhdummytypes.tooltip.mob.baby"
+                    : "vhdummytypes.tooltip.mob";
+            event.getToolTip().add(new TranslatableComponent(key, mobName(mob)).withStyle(ChatFormatting.GRAY));
+        }
         event.getToolTip().add(new TranslatableComponent("vhdummytypes.tooltip.hint").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The mob's own name, or its id if this client does not know the mob. */
+    public static Component mobName(String id) {
+        ResourceLocation location = ResourceLocation.tryParse(id);
+        if (location != null && ForgeRegistries.ENTITIES.containsKey(location)) {
+            return ForgeRegistries.ENTITIES.getValue(location).getDescription();
+        }
+        return new TextComponent(id);
     }
 
     /** Draws the dummy's mob types above it, over its name if it has one. */

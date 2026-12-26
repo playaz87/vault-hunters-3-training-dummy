@@ -7,8 +7,12 @@
     "DealDamageTaskMixin",
     "EntityGroupsConfigMixin",
     "GreedTreeMechanicsMixin",
+    "TrainingDummyAppearanceMixin",
     "TrainingDummyEntityMixin",
     "TrainingDummyItemMixin"
+  ],
+  "client": [
+    "TrainingDummyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

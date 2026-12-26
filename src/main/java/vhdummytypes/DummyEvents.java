@@ -55,27 +55,22 @@ public final class DummyEvents {
         event.setCancellationResult(InteractionResult.sidedSuccess(player.level.isClientSide));
     }
 
-    /** For a player without the mod: each click steps to the next single type. */
+    /** For a player without the mod: each click steps to the next mob type, then back to none. */
     private static void cycle(ServerPlayer player, TrainingDummyEntity dummy) {
-        int mask = DummyTypes.getMask(dummy);
-        DummyType[] types = DummyType.values();
-        int next = 0;
-        if (mask == 0) {
-            next = types[0].bit;
-        } else {
-            int index = Integer.numberOfTrailingZeros(Integer.highestOneBit(mask)) + 1;
-            next = index < types.length ? types[index].bit : 0;
-        }
-        DummyTypes.setMask(dummy, next);
+        DummyType role = DummyType.roleOf(DummyTypes.getMask(dummy));
+        int index = role == null ? 0 : DummyType.ROLES.indexOf(role) + 1;
+        DummyType next = index < DummyType.ROLES.size() ? DummyType.ROLES.get(index) : null;
+        int champion = DummyTypes.getMask(dummy) & DummyType.CHAMPION.bit;
+        DummyTypes.apply(dummy, (next == null ? 0 : next.bit) | champion, "", false);
         Network.syncToTrackers(dummy);
-        String name = next == 0 ? "none" : types[Integer.numberOfTrailingZeros(next)].name().toLowerCase();
+        String name = next == null ? "none" : next.name().toLowerCase();
         player.displayClientMessage(new TextComponent("Dummy mob type: " + name), true);
     }
 
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof TrainingDummyEntity dummy && event.getPlayer() instanceof ServerPlayer player
-                && DummyTypes.getMask(dummy) != 0) {
+                && !DummyTypes.isPlain(dummy)) {
             Network.syncTo(player, dummy);
         }
     }
